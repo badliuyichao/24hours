@@ -1,0 +1,28 @@
+{
+  "name": "hours24",
+  "version": "0.3.0",
+  "description": "24hours —— 用一个 24 小时的环看一天被什么占用（Tauri + Svelte）",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "sync-version": "node scripts/sync-version.mjs",
+    "build:tauri": "node scripts/sync-version.mjs && tauri build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
+    "@tauri-apps/cli": "^2",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "tslib": "^2.8.0",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.3"
+  }
+}

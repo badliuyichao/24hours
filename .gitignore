@@ -1,0 +1,26 @@
+# ── Node / 前端 ──
+node_modules/
+dist/
+*.log
+npm-debug.log*
+.DS_Store
+
+# ── Rust / Tauri ──
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# `pnpm tauri icon` 会顺带生成安卓 / iOS 的图标，本项目用不到，不入库（需要时重新生成即可）
+src-tauri/icons/android/
+src-tauri/icons/ios/
+
+# ── 运行期数据写入过程的中间文件（data.json 本身在用户数据目录，不在仓库内）──
+*.json.tmp
+*.json.corrupt
+
+# ── 打包产物 ──
+build/
+*.dmg
+*.app
+
+# ZCode 工作区本地状态（会话计划等）
+.zcode/

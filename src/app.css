@@ -1,0 +1,302 @@
+:root {
+  color-scheme: light;
+
+  /* 背景：柔和的彩色光晕。玻璃要有东西可以透出来才好看，所以不是纯色。 */
+  --bg: #edf2f8;
+  --blob-1: rgba(186, 238, 228, 0.95);
+  --blob-2: rgba(201, 223, 255, 0.95);
+  --blob-3: rgba(255, 226, 214, 0.92);
+  --blob-4: rgba(229, 220, 255, 0.9);
+  --blob-5: rgba(255, 242, 208, 0.85);
+
+  /* 文字 */
+  --text-primary: #1a2330;
+  --text-secondary: #4d5b71;
+  --text-muted: #8492a7;
+  --label-halo: rgba(255, 255, 255, 0.62);
+
+  /* 强调色：蒂芙尼蓝加深一档，白字才看得清 */
+  --accent: #0f8f8a;
+  --accent-hover: #0c7c78;
+  --accent-text: #ffffff;
+
+  /* 错误 / 危险 */
+  --danger: #d9504f;
+  --error-bg: rgba(255, 238, 238, 0.85);
+  --error-text: #a3262c;
+
+  /* 控件 */
+  --border: rgba(255, 255, 255, 0.62);
+  --control-bg: rgba(255, 255, 255, 0.52);
+  --control-hover: rgba(255, 255, 255, 0.8);
+  --row-hover: rgba(255, 255, 255, 0.4);
+  --popover-bg: rgba(255, 255, 255, 0.82);
+  --shadow: 0 10px 30px rgba(44, 62, 80, 0.12);
+  --focus-ring: rgba(15, 143, 138, 0.3);
+
+  /* 玻璃 */
+  --glass-fill: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.2) 55%,
+    rgba(255, 255, 255, 0.36)
+  );
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --rim-light: rgba(255, 255, 255, 0.95);
+  --rim-dark: rgba(60, 80, 110, 0.16);
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0e14;
+  --blob-1: rgba(13, 98, 96, 0.6);
+  --blob-2: rgba(47, 54, 130, 0.6);
+  --blob-3: rgba(104, 40, 90, 0.55);
+  --blob-4: rgba(26, 82, 58, 0.55);
+  --blob-5: rgba(130, 84, 24, 0.35);
+
+  --text-primary: #eef2f8;
+  --text-secondary: #a7b1c3;
+  --text-muted: #6f7b90;
+  --label-halo: rgba(11, 14, 20, 0.5);
+
+  --accent: #22c7c1;
+  --accent-hover: #3ad6d0;
+  --accent-text: #06201f;
+
+  --danger: #f37575;
+  --error-bg: rgba(90, 28, 32, 0.75);
+  --error-text: #ffb3b3;
+
+  --border: rgba(255, 255, 255, 0.14);
+  --control-bg: rgba(255, 255, 255, 0.09);
+  --control-hover: rgba(255, 255, 255, 0.16);
+  --row-hover: rgba(255, 255, 255, 0.07);
+  --popover-bg: rgba(38, 44, 58, 0.88);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --focus-ring: rgba(34, 199, 193, 0.3);
+
+  --glass-fill: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(255, 255, 255, 0.1)
+  );
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --rim-light: rgba(255, 255, 255, 0.55);
+  --rim-dark: rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── 背景与玻璃 ── */
+
+/* 几团柔和的颜色，玻璃面板从里面透出色彩 */
+.aurora {
+  background:
+    radial-gradient(58% 30% at 14% 6%, var(--blob-1) 0%, transparent 70%),
+    radial-gradient(54% 28% at 90% 18%, var(--blob-2) 0%, transparent 72%),
+    radial-gradient(58% 28% at 16% 52%, var(--blob-4) 0%, transparent 72%),
+    radial-gradient(56% 26% at 86% 76%, var(--blob-3) 0%, transparent 72%),
+    radial-gradient(80% 26% at 50% 102%, var(--blob-5) 0%, transparent 75%),
+    var(--bg);
+}
+
+/*
+ * 玻璃面板（Liquid Glass 风格的近似）：
+ *   - 背景模糊 + 提饱和，透出后面的颜色
+ *   - 斜向的乳白 / 烟灰渐变
+ *   - 顶边一道内侧高光、外侧一层柔和投影
+ *   - ::before 是一圈「高光边」：左上亮、右下暗，像光打在玻璃的倒角上
+ */
+.glass {
+  position: relative;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--shadow),
+    var(--glass-inset);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from -45deg,
+    var(--rim-light),
+    transparent 70deg,
+    transparent 160deg,
+    var(--rim-dark) 180deg,
+    transparent 200deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ── 共用控件 ── */
+
+.btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--control-bg);
+  color: var(--text-primary);
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    background 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 4px 14px rgba(15, 143, 138, 0.32);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.icon-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 10px;
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  line-height: 1;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--control-hover);
+  color: var(--text-primary);
+}
+
+.icon-btn.danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.icon-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+input {
+  height: 34px;
+  padding: 0 12px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--control-bg);
+  color: var(--text-primary);
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(30, 45, 70, 0.05);
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.12s ease;
+}
+
+input:focus {
+  border-color: var(--accent);
+  background: var(--control-hover);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* 去掉数字输入框的上下箭头，靠直接输入 */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

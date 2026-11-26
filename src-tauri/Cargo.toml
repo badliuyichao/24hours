@@ -1,0 +1,46 @@
+[package]
+name = "hours24"
+version = "0.3.0"
+description = "24hours —— 用一个 24 小时的环看一天被什么占用"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "hours24_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 零插件：托盘、自动更新、全局快捷键都不用，只保留核心。
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# 跨平台用户数据目录（data.json）
+dirs = "5"
+
+# 用系统默认程序打开 data.json。
+# 不用 tauri-plugin-opener：其 build script 曾触发杀软误报（aistatus 踩过）；
+# 这个 crate 是 opener 插件的底层实现，行为一致。
+open = "5"
+
+[profile.dev]
+incremental = true
+
+[profile.release]
+# 不开 lto / codegen-units=1：编译慢且体积收益小。
+opt-level = 3
+
+# build script / proc-macro 不带调试信息编译：减小 build-script-build 体积。
+[profile.dev.build-override]
+debug = false
+
+[profile.release.build-override]
+debug = false

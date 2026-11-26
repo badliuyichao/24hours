@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 24hours 应用图标源文件：一个 24 小时的环。改完跑 `pnpm tauri icon src-tauri/icons/source.svg` 重新生成各尺寸。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232a3d"/>
+      <stop offset="1" stop-color="#0f1420"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS 图标惯例：圆角方块占画布约 80%，四周留透明边距 -->
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="url(#bg)"/>
+  <!-- 环：r=265，周长 1665.04。三段弧依次为 8h / 6h / 2h，从 12 点方向顺时针 -->
+  <g transform="rotate(-90 512 512)" fill="none" stroke-width="78">
+    <circle cx="512" cy="512" r="265" stroke="#39415a"/>
+    <circle cx="512" cy="512" r="265" stroke="#6366F1" stroke-dasharray="555.01 1665.04"/>
+    <circle cx="512" cy="512" r="265" stroke="#3B82F6" stroke-dasharray="416.26 1665.04" stroke-dashoffset="-555.01"/>
+    <circle cx="512" cy="512" r="265" stroke="#F59E0B" stroke-dasharray="138.75 1665.04" stroke-dashoffset="-971.27"/>
+  </g>
+  <text x="512" y="512" text-anchor="middle" dominant-baseline="central" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="210" font-weight="700" fill="#ffffff">24</text>
+</svg>
