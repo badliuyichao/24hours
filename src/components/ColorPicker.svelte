@@ -47,7 +47,7 @@
     onclick={() => (open = !open)}
   ></button>
   {#if open}
-    <div class="panel glass" role="group" aria-label="选择{label}">
+    <div class="panel" role="group" aria-label="选择{label}">
       {#if allowAuto}
         <button
           type="button"
@@ -89,14 +89,14 @@
   }
 
   .swatch {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     padding: 0;
-    border: 2px solid rgba(255, 255, 255, 0.75);
+    border: 2px solid var(--card);
     border-radius: 50%;
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.06),
-      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      0 0 0 1px var(--border-strong),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.06);
     transition: transform 0.12s ease;
   }
 
@@ -130,10 +130,11 @@
 
   .active {
     box-shadow:
-      0 0 0 2px var(--bg),
-      0 0 0 4px var(--text-primary);
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--accent);
   }
 
+  /* 浮层：实色卡片 + 细边框（平面设计，不用玻璃）。 */
   .panel {
     position: absolute;
     z-index: 20;
@@ -143,7 +144,10 @@
     grid-template-columns: repeat(6, 30px);
     gap: 6px;
     padding: 10px;
-    border-radius: 16px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(20, 32, 25, 0.12);
   }
 
   .panel .swatch {

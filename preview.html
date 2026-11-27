@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  浏览器预览入口：不启动 Tauri 也能看完整界面（含演示数据、外观切换）。
+  用法：pnpm dev 后开 http://127.0.0.1:1420/preview.html
+  正式入口仍是 index.html（Tauri 用它，见 tauri.conf.json 的 frontendDist）。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>24hours · 预览</title>
+    <script>
+      // 与 index.html 相同的启动防闪逻辑
+      (function () {
+        try {
+          var t = localStorage.getItem("24hours.theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.preview.ts"></script>
+  </body>
+</html>

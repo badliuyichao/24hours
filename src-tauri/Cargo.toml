@@ -1,6 +1,6 @@
 [package]
 name = "hours24"
-version = "0.3.0"
+version = "0.5.2"
 description = "24hours —— 用一个 24 小时的环看一天被什么占用"
 authors = ["you"]
 edition = "2021"

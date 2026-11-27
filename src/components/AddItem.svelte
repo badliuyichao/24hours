@@ -1,7 +1,7 @@
 <script lang="ts">
   import ColorPicker from "./ColorPicker.svelte";
   import { day } from "../stores/day.svelte";
-  import { DAY_MINUTES, formatMinutes, joinMinutes } from "../time";
+  import { joinMinutes } from "../time";
   import { newId } from "../id";
 
   let nameInput = $state<HTMLInputElement | null>(null);
@@ -14,14 +14,13 @@
   let color = $state("");
 
   const busy = $derived(day.saving || day.loading);
-  const total = $derived(day.items.reduce((sum, it) => sum + it.minutes, 0));
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (busy) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      day.error = "请填写事项名称";
+      day.error = "请填写活动名称";
       nameInput?.focus();
       return;
     }
@@ -44,78 +43,76 @@
   }
 </script>
 
-<form class="add glass" onsubmit={submit}>
-  <div class="line">
-    <ColorPicker
-      bind:value={color}
-      palette={day.palette}
-      used={day.items.map((it) => it.color)}
-      allowAuto
-      label="新事项的颜色"
-    />
-    <input
-      class="name"
-      bind:this={nameInput}
-      bind:value={name}
-      placeholder="添加一件事，比如：睡觉"
-      maxlength="40"
-      disabled={busy}
-    />
-    <button class="btn primary" type="submit" disabled={busy}>添加</button>
-  </div>
-  <div class="line">
-    <span class="lbl">时长</span>
-    <input type="number" class="num" bind:value={hours} min="0" max="24" step="1" placeholder="8" disabled={busy} />
-    <span class="unit">小时</span>
-    <input type="number" class="num" bind:value={minutes} min="0" max="59" step="5" placeholder="0" disabled={busy} />
-    <span class="unit">分</span>
-    <span class="left">还能分 {formatMinutes(DAY_MINUTES - total)}</span>
+<form class="add card" onsubmit={submit}>
+  <h2 class="card-title">添加活动</h2>
+  <div class="body">
+    <div class="line">
+      <ColorPicker
+        bind:value={color}
+        palette={day.palette}
+        used={day.items.map((it) => it.color)}
+        allowAuto
+        label="新活动的颜色"
+      />
+      <input
+        class="name"
+        bind:this={nameInput}
+        bind:value={name}
+        placeholder="活动名称"
+        maxlength="40"
+        disabled={busy}
+      />
+    </div>
+    <div class="line">
+      <input type="number" class="num num-input" bind:value={hours} min="0" max="24" step="1" placeholder="0" aria-label="小时" disabled={busy} />
+      <span class="unit">小时</span>
+      <input type="number" class="num num-input" bind:value={minutes} min="0" max="59" step="1" placeholder="0" aria-label="分钟" disabled={busy} />
+      <span class="unit">分</span>
+      <span class="flex-spacer"></span>
+      <button class="btn primary add-btn" type="submit" disabled={busy}>＋ 添加</button>
+    </div>
   </div>
 </form>
 
 <style>
-  .add {
-    flex: none;
+  .body {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    border-radius: 18px;
+    gap: 12px;
+    padding: 2px 20px 18px;
   }
 
   .line {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .name {
-    flex: 1 1 auto;
+    flex: 1 1 200px;
     min-width: 0;
   }
 
-  .lbl,
-  .unit,
-  .left {
+  .unit {
     flex: none;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
   }
 
-  .left {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin-left: auto;
-    color: var(--text-muted);
-    font-size: 12px;
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .num-input {
+    width: 96px;
+    text-align: center;
   }
 
-  .num {
-    width: 56px;
-    text-align: center;
+  .flex-spacer {
+    flex: 1 1 auto;
+  }
+
+  .add-btn {
+    flex: none;
+    min-width: 104px;
+    font-size: 15px;
   }
 </style>

@@ -9,9 +9,9 @@
     hoveredId = $bindable(null),
     editingId = $bindable(null),
   }: {
-    /** 悬停高亮的事项，与环共用。 */
+    /** 悬停高亮的活动，与环共用。 */
     hoveredId?: string | null;
-    /** 正在行内编辑的事项（点行、点环上的弧都会设置）。 */
+    /** 正在行内编辑的活动（点行、点环上的弧都会设置）。 */
     editingId?: string | null;
   } = $props();
 
@@ -22,29 +22,41 @@
 
   const busy = $derived(day.saving || day.loading);
 
-  // editingId 变化（点行、点环上的弧）时建立 / 清除草稿，并把输入框聚焦。
-  // 只跟 editingId 走：期间列表变了也不要冲掉正在改的内容。
+  // 记住上次见过的日期：切日期时即使事项被「沿用」带出同样的 id，也要结束编辑。
+  let lastDay: string | null = null;
+
+  // editingId / day.day 变化时维护编辑草稿：
+  //   - 点行、点环上的弧（editingId 变）→ 建立草稿并聚焦输入框
+  //   - 切换日期（day.day 变）→ 结束编辑（草稿不跨日）
+  // ⚠️ effect 里绝不能读 draft 再写 draft（哪怕只在 if 里读）：
+  //   同一个 effect 读写同一个 $state 会无限自触发
+  //   （effect_update_depth_exceeded；0.3.0 里累积 63 条 JS Error 的根因）。
+  //   所以全部经局部变量 nextDraft，effect 只写不读 draft。
   $effect(() => {
     const id = editingId;
-    if (id === null) {
+    const dayChanged = lastDay !== null && lastDay !== day.day;
+    lastDay = day.day;
+    if (id === null || id === undefined) {
       draft = null;
       return;
     }
+    if (dayChanged) {
+      // 赋值 editingId 会重跑本 effect，那次走上面的清空分支，不会循环
+      editingId = null;
+      return;
+    }
     const source = untrack(() => day.items).find((it) => it.id === id) ?? null;
-    draft = source
+    const nextDraft: Draft | null = source
       ? {
           ...source,
           hours: Math.floor(source.minutes / 60),
           mins: source.minutes % 60,
         }
       : null;
-    if (draft) tick().then(() => nameInput?.focus());
-  });
-
-  // 切换日期时结束编辑
-  $effect(() => {
-    void day.day;
-    editingId = null;
+    draft = nextDraft;
+    if (nextDraft) tick().then(() => nameInput?.focus());
+    // 草稿找不到来源（行被删）：结束编辑，editingId 不悬空
+    if (!nextDraft) editingId = null;
   });
 
   function cancelEdit() {
@@ -93,22 +105,19 @@
   }
 </script>
 
-<div class="list glass">
+<div class="list">
   {#if day.items.length === 0}
     <p class="empty">
-      {day.loading ? "加载中…" : "这一天还没有事项，在上面添加第一件事吧。"}
+      {day.loading ? "加载中…" : "这一天还没有活动，在上面添加第一件事吧。"}
     </p>
   {:else}
-    <ul>
+    <ul class="rows">
       {#each day.items as it, i (it.id)}
         <li
           class="row"
           class:editing={editingId === it.id}
-          class:hovered={hoveredId === it.id}
           onmouseenter={() => (hoveredId = it.id)}
           onmouseleave={() => (hoveredId = null)}
-          onfocusin={() => (hoveredId = it.id)}
-          onfocusout={() => (hoveredId = null)}
         >
           {#if editingId === it.id && draft}
             {@const d = draft}
@@ -126,7 +135,7 @@
                   used={day.items.filter((x) => x.id !== d.id).map((x) => x.color)}
                   label="{d.name} 的颜色"
                 />
-                <input class="name" bind:this={nameInput} bind:value={draft.name} maxlength="40" disabled={busy} onkeydown={onEditKeydown} />
+                <input class="name" bind:this={nameInput} bind:value={draft.name} maxlength="40" disabled={busy} onkeydown={onEditKeydown} aria-label="活动名称" />
                 <button class="icon-btn" type="button" title="上移" aria-label="上移" disabled={busy || i === 0} onclick={() => move(i, -1)}>
                   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
                 </button>
@@ -138,20 +147,20 @@
                 </button>
               </div>
               <div class="line">
-                <input type="number" class="num" bind:value={draft.hours} min="0" max="24" step="1" disabled={busy} onkeydown={onEditKeydown} />
-                <span class="unit">小时</span>
-                <input type="number" class="num" bind:value={draft.mins} min="0" max="59" step="5" disabled={busy} onkeydown={onEditKeydown} />
+                <input type="number" class="num num-input" bind:value={draft.hours} min="0" max="24" step="1" disabled={busy} onkeydown={onEditKeydown} aria-label="小时" />
+                <span class="unit">时</span>
+                <input type="number" class="num num-input" bind:value={draft.mins} min="0" max="59" step="5" disabled={busy} onkeydown={onEditKeydown} aria-label="分钟" />
                 <span class="unit">分</span>
                 <button class="btn ghost" type="button" onclick={cancelEdit} disabled={busy}>取消</button>
                 <button class="btn primary" type="submit" disabled={busy}>保存</button>
               </div>
             </form>
           {:else}
-            <button class="row-btn" type="button" aria-label="编辑「{it.name}」" onclick={() => (editingId = it.id)}>
+            <button class="row-btn" type="button" aria-label="查看「{it.name}」详情" title="{it.name} · {formatMinutes(it.minutes)}" onclick={() => (editingId = it.id)}>
               <span class="dot" style:background={it.color}></span>
               <span class="name">{it.name}</span>
-              <span class="dur">{formatMinutes(it.minutes)}</span>
-              <span class="pct">{percentOfDay(it.minutes)}</span>
+              <span class="dur num">{formatMinutes(it.minutes)}</span>
+              <span class="pct num">{percentOfDay(it.minutes)}</span>
               <span class="chev" aria-hidden="true">›</span>
             </button>
           {/if}
@@ -165,103 +174,106 @@
   .list {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
-    padding: 6px;
-    border-radius: 18px;
+    /* 横向不该有内容；溢出一律藏掉。纵向滚动，细滚动条。 */
+    overflow-x: hidden;
+    overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(120, 135, 160, 0.35) transparent;
   }
 
-  ul {
+  ul.rows {
     margin: 0;
-    padding: 0;
+    padding: 0 20px 10px;
     list-style: none;
   }
 
-  .row {
-    border-radius: 14px;
+  .row + .row {
+    border-top: 1px solid var(--separator);
+  }
+
+  /* 一行就是按钮：点整行进编辑。行内元素用 grid 分列对齐时长与百分比。 */
+  .row-btn {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 96px 52px 18px;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 46px;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
     transition: background 0.12s ease;
   }
 
-  .row:hover,
-  .row.hovered,
-  .row.editing {
+  .row:hover .row-btn,
+  .row.editing .row-btn {
     background: var(--row-hover);
   }
 
-  /* 一行就是按钮：点整行进入编辑 */
-  .row-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 48px;
-    padding: 6px 10px;
-    border: none;
-    border-radius: 14px;
-    background: transparent;
-    text-align: left;
-  }
-
   .dot {
-    flex: none;
-    width: 14px;
-    height: 14px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.5),
-      0 0 0 1px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   }
 
   .name {
-    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-primary);
+    font-size: 14px;
   }
 
   .dur,
   .pct {
-    flex: none;
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .dur {
-    min-width: 84px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    font-size: 14px;
   }
 
   .pct {
-    min-width: 36px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 13px;
   }
 
   .chev {
-    flex: none;
     color: var(--text-muted);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1;
+    text-align: center;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
   }
 
   .edit {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 6px 8px;
+    padding: 8px 6px;
+    max-width: 100%;
   }
 
   .line {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .edit .name {
-    flex: 1 1 auto;
+    flex: 1 1 160px;
     min-width: 0;
   }
 
@@ -271,8 +283,8 @@
     font-size: 13px;
   }
 
-  .num {
-    width: 54px;
+  .num-input {
+    width: 56px;
     text-align: center;
   }
 
@@ -280,10 +292,11 @@
     margin-left: auto;
   }
 
-  .empty {
-    margin: 0;
-    padding: 28px 16px;
-    text-align: center;
-    color: var(--text-muted);
+  /* 窄窗：明细列收窄，百分比仍右对齐 */
+  @media (max-width: 559px) {
+    .row-btn {
+      grid-template-columns: 20px minmax(0, 1fr) 84px 44px 16px;
+      gap: 10px;
+    }
   }
 </style>

@@ -1,51 +1,54 @@
+/*
+ * 24hours 0.5.0 · 平面设计体系（原型改版）
+ *
+ * 与 0.4.0 的 Liquid Glass 语言相比是完全的方向转变：
+ *   - 背景是安静的暖灰白，卡片是纯白 + 细边框，不再有极光光斑和玻璃模糊
+ *   - 层级靠留白、字重和一根浅色分隔线，不靠阴影渐变
+ *   - 主色是深松绿（按钮 / 焦点 / 图表强调），对应原型的主按钮色
+ *
+ * 深色模式沿用同一层级，独立配一组主题色（不是反色）。
+ */
+
 :root {
   color-scheme: light;
 
-  /* 背景：柔和的彩色光晕。玻璃要有东西可以透出来才好看，所以不是纯色。 */
-  --bg: #edf2f8;
-  --blob-1: rgba(186, 238, 228, 0.95);
-  --blob-2: rgba(201, 223, 255, 0.95);
-  --blob-3: rgba(255, 226, 214, 0.92);
-  --blob-4: rgba(229, 220, 255, 0.9);
-  --blob-5: rgba(255, 242, 208, 0.85);
+  /* 底色体系（原型：暖灰白背景 + 纯白卡片） */
+  --bg: #f5f6f3;
+  --card: #ffffff;
+  --card-muted: #fbfcfa;
+  --border: #dfe4e1;
+  --border-strong: #c7ccc9;
 
-  /* 文字 */
-  --text-primary: #1a2330;
-  --text-secondary: #4d5b71;
-  --text-muted: #8492a7;
-  --label-halo: rgba(255, 255, 255, 0.62);
+  /* 文字（原型：深墨 / 灰绿） */
+  --text-primary: #192621;
+  --text-secondary: #53615b;
+  --text-muted: #8a968f;
+  --text-on-accent: #ffffff;
 
-  /* 强调色：蒂芙尼蓝加深一档，白字才看得清 */
-  --accent: #0f8f8a;
-  --accent-hover: #0c7c78;
-  --accent-text: #ffffff;
+  /* 主色：深松绿 */
+  --accent: #0a5d44;
+  --accent-hover: #0c6b4f;
+  --accent-active: #094e39;
+  --focus-ring: rgba(10, 93, 68, 0.26);
+  --accent-soft: #dbefe9;
 
   /* 错误 / 危险 */
-  --danger: #d9504f;
-  --error-bg: rgba(255, 238, 238, 0.85);
-  --error-text: #a3262c;
+  --danger: #c05252;
+  --danger-hover: #a94444;
+  --error-bg: #fdf3f2;
+  --error-border: #ecc8c5;
+  --error-text: #8c3230;
 
   /* 控件 */
-  --border: rgba(255, 255, 255, 0.62);
-  --control-bg: rgba(255, 255, 255, 0.52);
-  --control-hover: rgba(255, 255, 255, 0.8);
-  --row-hover: rgba(255, 255, 255, 0.4);
-  --popover-bg: rgba(255, 255, 255, 0.82);
-  --shadow: 0 10px 30px rgba(44, 62, 80, 0.12);
-  --focus-ring: rgba(15, 143, 138, 0.3);
+  --control-bg: #ffffff;
+  --control-hover: #f1f4f1;
+  --control-active: #e9efeb;
+  --row-hover: #f4f7f4;
+  --separator: #e3e8e5;
 
-  /* 玻璃 */
-  --glass-fill: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.6),
-    rgba(255, 255, 255, 0.2) 55%,
-    rgba(255, 255, 255, 0.36)
-  );
-  --glass-border: rgba(255, 255, 255, 0.68);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
-  --rim-light: rgba(255, 255, 255, 0.95);
-  --rim-dark: rgba(60, 80, 110, 0.16);
+  /* 图表 */
+  --chart-track: #d6dbd7;
+  --chart-track-edge: #d3dad5;
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", system-ui, sans-serif;
@@ -56,45 +59,37 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0b0e14;
-  --blob-1: rgba(13, 98, 96, 0.6);
-  --blob-2: rgba(47, 54, 130, 0.6);
-  --blob-3: rgba(104, 40, 90, 0.55);
-  --blob-4: rgba(26, 82, 58, 0.55);
-  --blob-5: rgba(130, 84, 24, 0.35);
+  --bg: #121613;
+  --card: #1a201c;
+  --card-muted: #171d19;
+  --border: #2c352f;
+  --border-strong: #3a443d;
 
-  --text-primary: #eef2f8;
-  --text-secondary: #a7b1c3;
-  --text-muted: #6f7b90;
-  --label-halo: rgba(11, 14, 20, 0.5);
+  --text-primary: #e6ebe7;
+  --text-secondary: #a4b0a9;
+  --text-muted: #74807a;
+  --text-on-accent: #f2f7f4;
 
-  --accent: #22c7c1;
-  --accent-hover: #3ad6d0;
-  --accent-text: #06201f;
+  --accent: #2f7d5e;
+  --accent-hover: #38896a;
+  --accent-active: #2a7057;
+  --focus-ring: rgba(78, 158, 125, 0.35);
+  --accent-soft: #254a3d;
 
-  --danger: #f37575;
-  --error-bg: rgba(90, 28, 32, 0.75);
-  --error-text: #ffb3b3;
+  --danger: #d97a76;
+  --danger-hover: #e28d89;
+  --error-bg: #2a1d1c;
+  --error-border: #4a2f2d;
+  --error-text: #f0b6b3;
 
-  --border: rgba(255, 255, 255, 0.14);
-  --control-bg: rgba(255, 255, 255, 0.09);
-  --control-hover: rgba(255, 255, 255, 0.16);
-  --row-hover: rgba(255, 255, 255, 0.07);
-  --popover-bg: rgba(38, 44, 58, 0.88);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --focus-ring: rgba(34, 199, 193, 0.3);
+  --control-bg: #20271f;
+  --control-hover: #273024;
+  --control-active: #222a24;
+  --row-hover: #222923;
+  --separator: #232b25;
 
-  --glass-fill: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.16),
-    rgba(255, 255, 255, 0.05) 55%,
-    rgba(255, 255, 255, 0.1)
-  );
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --rim-light: rgba(255, 255, 255, 0.55);
-  --rim-dark: rgba(0, 0, 0, 0.35);
+  --chart-track: #2a322c;
+  --chart-track-edge: #1f2620;
 }
 
 * {
@@ -107,7 +102,13 @@ body {
   padding: 0;
   height: 100%;
   background: var(--bg);
-  overflow: hidden;
+}
+
+/* 窗口高度放不下内容时整页纵向滚动（页脚始终在内容之后，不会被盖住）；
+ * 横向溢出仍然是缺陷，一律禁止。 */
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
@@ -133,99 +134,72 @@ button:disabled {
   opacity: 0.45;
 }
 
-button:focus-visible {
+button:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* ── 背景与玻璃 ── */
-
-/* 几团柔和的颜色，玻璃面板从里面透出色彩 */
-.aurora {
-  background:
-    radial-gradient(58% 30% at 14% 6%, var(--blob-1) 0%, transparent 70%),
-    radial-gradient(54% 28% at 90% 18%, var(--blob-2) 0%, transparent 72%),
-    radial-gradient(58% 28% at 16% 52%, var(--blob-4) 0%, transparent 72%),
-    radial-gradient(56% 26% at 86% 76%, var(--blob-3) 0%, transparent 72%),
-    radial-gradient(80% 26% at 50% 102%, var(--blob-5) 0%, transparent 75%),
-    var(--bg);
-}
-
-/*
- * 玻璃面板（Liquid Glass 风格的近似）：
- *   - 背景模糊 + 提饱和，透出后面的颜色
- *   - 斜向的乳白 / 烟灰渐变
- *   - 顶边一道内侧高光、外侧一层柔和投影
- *   - ::before 是一圈「高光边」：左上亮、右下暗，像光打在玻璃的倒角上
- */
-.glass {
-  position: relative;
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    var(--shadow),
-    var(--glass-inset);
-}
-
-.glass::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from -45deg,
-    var(--rim-light),
-    transparent 70deg,
-    transparent 160deg,
-    var(--rim-dark) 180deg,
-    transparent 200deg
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* ── 共用控件 ── */
-
-.btn {
-  height: 34px;
-  padding: 0 14px;
+/* ── 卡片 ──
+ * 一切面板都是纯白卡片：细边框 + 中等圆角 + 极轻的投影（几乎只是脱离背景）。
+ * 不用玻璃、不用大阴影。 */
+.card {
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(20, 32, 25, 0.04);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 20px 12px;
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* ── 控件 ── */
+
+.btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
   background: var(--control-bg);
   color: var(--text-primary);
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition:
     background 0.12s ease,
-    box-shadow 0.12s ease;
+    border-color 0.12s ease;
 }
 
 .btn:hover:not(:disabled) {
   background: var(--control-hover);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  background: var(--control-active);
 }
 
 .btn.primary {
   background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-text);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 4px 14px rgba(15, 143, 138, 0.32);
 }
 
 .btn.primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn.primary:active:not(:disabled) {
+  background: var(--accent-active);
 }
 
 .icon-btn {
@@ -236,19 +210,24 @@ button:focus-visible {
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  border: none;
-  border-radius: 10px;
-  background: var(--control-bg);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
   color: var(--text-secondary);
   line-height: 1;
   transition:
     background 0.12s ease,
-    color 0.12s ease;
+    color 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .icon-btn:hover:not(:disabled) {
   background: var(--control-hover);
   color: var(--text-primary);
+}
+
+.icon-btn:active:not(:disabled) {
+  background: var(--control-active);
 }
 
 .icon-btn.danger:hover:not(:disabled) {
@@ -264,24 +243,21 @@ button:focus-visible {
 }
 
 input {
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--control-bg);
   color: var(--text-primary);
   outline: none;
-  box-shadow: inset 0 1px 2px rgba(30, 45, 70, 0.05);
   transition:
     border-color 0.12s ease,
-    box-shadow 0.12s ease,
-    background 0.12s ease;
+    box-shadow 0.12s ease;
 }
 
 input:focus {
   border-color: var(--accent);
-  background: var(--control-hover);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
@@ -299,4 +275,36 @@ input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* ── 滚动条 ──
+ * 浮层式细滚动条，不占布局宽度。界面任何横向溢出都是缺陷。 */
+* {
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
 }

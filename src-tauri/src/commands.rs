@@ -2,7 +2,6 @@
 //!
 //!   - get_day / save_day：某一天的事项（整天列表整体保存）
 //!   - get_theme / save_theme / system_theme：外观偏好
-//!   - adjust_window_height：用户拖拽缩放后把窗口拉回 iPhone 比例
 //!   - open_data_file：用系统默认程序打开 data.json
 //!
 //! 保存走「克隆 → 改 → 落盘 → 替换」：落盘失败时内存不变，前后端不会各说各话。
@@ -11,7 +10,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use tauri::{LogicalSize, State};
+use tauri::State;
 
 use crate::model::{self, Data, DayView, Item};
 
@@ -51,25 +50,6 @@ pub fn system_theme(window: tauri::WebviewWindow) -> Result<String, String> {
         Ok(_) => Ok("light".to_string()),
         Err(e) => Err(e.to_string()),
     }
-}
-
-/// 把窗口高度调整 `delta`（逻辑像素）。前端在用户拖拽缩放后调用，把窗口拉回 iPhone 比例：
-/// 只有网页知道自己真正可用的高度，所以由前端算出差多少，这里只负责改。
-#[tauri::command]
-pub fn adjust_window_height(delta: f64, window: tauri::WebviewWindow) -> Result<(), String> {
-    if !delta.is_finite() || delta.abs() > 2000.0 {
-        return Ok(());
-    }
-    if window.is_fullscreen().unwrap_or(false) {
-        return Ok(());
-    }
-    let scale = window.scale_factor().map_err(|e| e.to_string())?;
-    let size = window.inner_size().map_err(|e| e.to_string())?;
-    let width = size.width as f64 / scale;
-    let height = size.height as f64 / scale;
-    window
-        .set_size(LogicalSize::new(width, height + delta))
-        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
